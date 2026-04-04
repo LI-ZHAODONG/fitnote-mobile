@@ -3,7 +3,6 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   Modal, TextInput, FlatList,Alert,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useData } from '@/lib/context'
 import { C } from '@/lib/colors'
@@ -37,11 +36,7 @@ function MacroBar({ label, value, goal, color, glow, dim }: {
         </Text>
       </View>
       <View style={[styles.track, { backgroundColor: dim }]}>
-        <LinearGradient
-          colors={[color, color + 'aa']}
-          style={[styles.fill, { width: `${pct * 100}%` }]}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-        />
+        <View style={[styles.fill, { width: `${pct * 100}%`, backgroundColor: color }]} />
       </View>
       <Text style={styles.macroGoal}>{Math.round(value)}/{goal}g</Text>
     </View>
@@ -83,7 +78,7 @@ export default function NutritionScreen() {
 
         {/* Calorie Card */}
         <View style={styles.calCard}>
-          <LinearGradient colors={[C.orangeDim, 'transparent']} style={StyleSheet.absoluteFill} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: C.orangeDim }]} />
           <View style={styles.calCardHeader}>
             <View>
               <Text style={styles.calCardLabel}>Daily Calories</Text>
@@ -97,11 +92,7 @@ export default function NutritionScreen() {
             </View>
           </View>
           <View style={[styles.calTrack, { backgroundColor: C.orangeDim }]}>
-            <LinearGradient
-              colors={calPct > 1 ? [C.red, C.red + 'aa'] : [C.orange, C.orangeLight]}
-              style={[styles.calFill, { width: `${Math.min(100, calPct * 100)}%` }]}
-              start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-            />
+            <View style={[styles.calFill, { width: `${Math.min(100, calPct * 100)}%`, backgroundColor: calPct > 1 ? C.red : C.orange }]} />
           </View>
           <Text style={styles.calRemain}>
             {Math.max(0, GOALS.calories - Math.round(todayMacros.calories))} kcal remaining
@@ -125,11 +116,7 @@ export default function NutritionScreen() {
             </Text>
           </View>
           <View style={[styles.calTrack, { backgroundColor: C.cyanDim, marginBottom: 12 }]}>
-            <LinearGradient
-              colors={[C.cyan, C.blue]}
-              style={[styles.calFill, { width: `${Math.min(100, waterPct * 100)}%` }]}
-              start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
-            />
+            <View style={[styles.calFill, { width: `${Math.min(100, waterPct * 100)}%`, backgroundColor: C.cyan }]} />
           </View>
           <View style={styles.waterBtns}>
             {[250, 500, 750].map(ml => (
@@ -148,10 +135,10 @@ export default function NutritionScreen() {
           <View style={styles.foodHeader}>
             <Text style={styles.cardTitle}>Today's Food</Text>
             <TouchableOpacity onPress={() => setAddModal(true)} style={styles.addFoodBtn}>
-              <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.addFoodBtnGrad}>
+              <View style={[styles.addFoodBtnGrad, { backgroundColor: C.orange }]}>
                 <Ionicons name="add" size={16} color={C.white} />
                 <Text style={styles.addFoodText}>Add</Text>
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           </View>
           {!todayNutrition || todayNutrition.entries.length === 0 ? (
@@ -178,7 +165,7 @@ export default function NutritionScreen() {
       {/* Add Food Modal */}
       <Modal visible={addModal} animationType="slide">
         <View style={styles.modalContainer}>
-          <LinearGradient colors={[C.orangeDim, 'transparent']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 160 }} />
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 160, backgroundColor: C.orangeDim }} />
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Add Food</Text>
             <TouchableOpacity onPress={() => { setAddModal(false); resetForm() }} style={styles.closeBtn}>
@@ -189,7 +176,7 @@ export default function NutritionScreen() {
             {(['quick', 'custom'] as const).map(t => (
               <TouchableOpacity key={t} style={[styles.tabBtn, tab === t && styles.tabBtnActive]} onPress={() => setTab(t)}>
                 {tab === t ? (
-                  <LinearGradient colors={[C.orange, C.orangeLight]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} />
+                  <View style={[StyleSheet.absoluteFill, { backgroundColor: C.orange }]} />
                 ) : null}
                 <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>{t === 'quick' ? 'Quick Add' : 'Custom'}</Text>
               </TouchableOpacity>
@@ -226,9 +213,9 @@ export default function NutritionScreen() {
               </View>
               <TextInput style={styles.input} placeholder="Servings (default 1)" placeholderTextColor={C.textMuted} keyboardType="decimal-pad" value={fservings} onChangeText={setFservings} />
               <TouchableOpacity style={{ borderRadius: 14, overflow: 'hidden' }} onPress={handleAddCustom}>
-                <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.accentBtn}>
+                <View style={[styles.accentBtn, { backgroundColor: C.orange }]}>
                   <Text style={styles.accentText}>Add Food</Text>
-                </LinearGradient>
+                </View>
               </TouchableOpacity>
             </ScrollView>
           )}

@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useData } from '@/lib/context'
 import { C } from '@/lib/colors'
@@ -15,7 +14,7 @@ function FeatureCard({ icon, color, glow, dim, border, title, desc, onPress, loa
 }) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85} disabled={loading} style={[styles.featureCard, { borderColor: border, shadowColor: glow }]}>
-      <LinearGradient colors={[dim, 'transparent']} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: dim }]} />
       <View style={[styles.featureIconWrap, { backgroundColor: dim, borderColor: border }]}>
         {loading ? <ActivityIndicator size="small" color={color} /> : <Ionicons name={icon as any} size={24} color={color} />}
       </View>
@@ -159,7 +158,7 @@ export default function AICoachScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {/* Banner */}
       <View style={styles.banner}>
-        <LinearGradient colors={[C.orangeDim, C.purpleDim]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: C.orangeDim }]} />
         <Ionicons name="sparkles" size={18} color={C.orange} />
         <Text style={styles.bannerText}>Powered by Claude AI</Text>
         <View style={[styles.bannerBadge, { backgroundColor: C.orangeDim, borderColor: C.orangeBorder }]}>

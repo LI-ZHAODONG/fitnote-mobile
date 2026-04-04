@@ -36,11 +36,10 @@ export default function TabLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="profile"
         options={{
-          title: 'Dashboard',
-          headerShown: false,
-          tabBarIcon: ({ color, focused }) => <TabIcon name="home" color={color} focused={focused} />,
+          title: 'Profile',
+          tabBarIcon: ({ color, focused }) => <TabIcon name="person" color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -58,17 +57,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="ai-coach"
+        name="index"
         options={{
-          title: 'AI Coach',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="sparkles" color={color} focused={focused} />,
+          href: null,
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="ai-coach"
         options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="person" color={color} focused={focused} />,
+          href: null,
         }}
       />
     </Tabs>

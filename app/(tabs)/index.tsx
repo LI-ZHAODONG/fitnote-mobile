@@ -4,34 +4,25 @@ import {
   Modal, TextInput, Alert,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path, Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg'
 import { Ionicons } from '@expo/vector-icons'
 import { useData } from '@/lib/context'
 import { C } from '@/lib/colors'
 
-function GlowCard({
-  color, glow, border, dim, icon, label, value, unit, sub,
-}: {
+function GlowCard({ color, glow, border, dim, icon, label, value, unit }: {
   color: string; glow: string; border: string; dim: string
-  icon: string; label: string; value: string | number; unit?: string; sub?: string
+  icon: string; label: string; value: string | number; unit?: string
 }) {
   return (
     <View style={[styles.statCard, { borderColor: border, shadowColor: glow }]}>
-      <LinearGradient
-        colors={[dim, 'transparent']}
-        style={StyleSheet.absoluteFill}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-      />
+      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: dim }]} />
       <View style={[styles.statIconWrap, { backgroundColor: dim, borderColor: border }]}>
         <Ionicons name={icon as any} size={17} color={color} />
       </View>
-      <Text style={[styles.statValue, { color, textShadowColor: glow, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12 }]}>
+      <Text style={[styles.statValue, { color }]}>
         {value}<Text style={[styles.statUnit, { color: color + 'aa' }]}>{unit}</Text>
       </Text>
       <Text style={styles.statLabel}>{label}</Text>
-      {sub && <Text style={[styles.statSub, { color: color + '99' }]}>{sub}</Text>}
     </View>
   )
 }
@@ -47,13 +38,13 @@ function LineChart({ data, width = 260, height = 80 }: { data: number[]; width?:
     y: pad + (1 - (v - min) / range) * (height - pad * 2),
   }))
   const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
-  const area = `${d} L ${pts[pts.length-1].x} ${height} L ${pts[0].x} ${height} Z`
+  const area = `${d} L ${pts[pts.length - 1].x} ${height} L ${pts[0].x} ${height} Z`
   const last = pts[pts.length - 1]
   return (
     <Svg width={width} height={height}>
       <Defs>
         <SvgGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={C.orange} stopOpacity="0.3" />
+          <Stop offset="0" stopColor={C.orange} stopOpacity="0.35" />
           <Stop offset="1" stopColor={C.orange} stopOpacity="0" />
         </SvgGradient>
       </Defs>
@@ -76,14 +67,12 @@ export default function DashboardScreen() {
     () => [...bodyMetrics].sort((a, b) => a.date.localeCompare(b.date)).slice(-10).map(m => m.weight),
     [bodyMetrics]
   )
-
   const weekStart = useMemo(() => {
     const d = new Date(); d.setDate(d.getDate() - d.getDay())
     return d.toISOString().split('T')[0]
   }, [])
   const workoutsThisWeek = workouts.filter(w => w.date >= weekStart).length
   const recentWorkouts = workouts.slice(0, 4)
-
   const greeting = useMemo(() => {
     const h = new Date().getHours()
     if (h < 12) return 'Good morning'
@@ -107,76 +96,45 @@ export default function DashboardScreen() {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <SafeAreaView style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-
-          {/* Header */}
           <View style={styles.header}>
             <View>
               <Text style={styles.appName}>Fitnote</Text>
-              <Text style={styles.greeting}>
-                {greeting}{profile ? `, ${profile.name.split(' ')[0]}` : ''}
-              </Text>
+              <Text style={styles.greeting}>{greeting}{profile ? `, ${profile.name.split(' ')[0]}` : ''}</Text>
               <Text style={styles.date}>{dateStr}</Text>
             </View>
             <TouchableOpacity onPress={() => setLogModal(true)} style={styles.logBtn}>
-              <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.logBtnGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+              <View style={[styles.logBtnGrad, { backgroundColor: C.orange }]}>
                 <Ionicons name="add" size={22} color={C.white} />
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           </View>
 
-          {/* Stat Cards */}
           <View style={styles.statsGrid}>
-            <GlowCard
-              color={C.orange} glow={C.orangeGlow} border={C.orangeBorder} dim={C.orangeDim}
-              icon="scale" label="Weight"
-              value={latestMetric ? latestMetric.weight.toFixed(1) : '--'} unit=" kg"
-            />
-            <GlowCard
-              color={C.purple} glow={C.purpleGlow} border={C.purpleBorder} dim={C.purpleDim}
-              icon="body" label="Body Fat"
-              value={latestMetric?.bodyFat ? latestMetric.bodyFat.toFixed(1) : '--'} unit="%"
-            />
-            <GlowCard
-              color={C.blue} glow={C.blueGlow} border={C.blueBorder} dim={C.blueDim}
-              icon="barbell" label="Workouts"
-              value={workoutsThisWeek} unit="/wk"
-            />
-            <GlowCard
-              color={C.green} glow={C.greenGlow} border={C.greenBorder} dim={C.greenDim}
-              icon="flame" label="Calories"
-              value={Math.round(todayMacros.calories)} unit=" kcal"
-            />
+            <GlowCard color={C.orange} glow={C.orangeGlow} border={C.orangeBorder} dim={C.orangeDim} icon="scale" label="Weight" value={latestMetric ? latestMetric.weight.toFixed(1) : '--'} unit=" kg" />
+            <GlowCard color={C.purple} glow={C.purpleGlow} border={C.purpleBorder} dim={C.purpleDim} icon="body" label="Body Fat" value={latestMetric?.bodyFat ? latestMetric.bodyFat.toFixed(1) : '--'} unit="%" />
+            <GlowCard color={C.blue} glow={C.blueGlow} border={C.blueBorder} dim={C.blueDim} icon="barbell" label="Workouts" value={workoutsThisWeek} unit="/wk" />
+            <GlowCard color={C.green} glow={C.greenGlow} border={C.greenBorder} dim={C.greenDim} icon="flame" label="Calories" value={Math.round(todayMacros.calories)} unit=" kcal" />
           </View>
 
-          {/* Weight Trend */}
           {weightHistory.length >= 2 && (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <Text style={styles.cardTitle}>Weight Trend</Text>
-                {latestMetric && (
-                  <Text style={[styles.cardBadge, { color: C.orange, backgroundColor: C.orangeDim, borderColor: C.orangeBorder }]}>
-                    {latestMetric.weight.toFixed(1)} kg
-                  </Text>
-                )}
+                {latestMetric && <View style={[styles.badge, { borderColor: C.orangeBorder, backgroundColor: C.orangeDim }]}><Text style={[styles.badgeText, { color: C.orange }]}>{latestMetric.weight.toFixed(1)} kg</Text></View>}
               </View>
-              <View style={{ alignItems: 'center', marginTop: 8 }}>
-                <LineChart data={weightHistory} />
-              </View>
+              <View style={{ alignItems: 'center', marginTop: 4 }}><LineChart data={weightHistory} /></View>
               <View style={styles.chartFooter}>
-                <Text style={styles.chartMeta}>↓ {Math.min(...weightHistory).toFixed(1)} kg</Text>
+                <Text style={styles.chartMeta}>↓ {Math.min(...weightHistory).toFixed(1)}</Text>
                 <Text style={styles.chartMeta}>{weightHistory.length} readings</Text>
-                <Text style={styles.chartMeta}>↑ {Math.max(...weightHistory).toFixed(1)} kg</Text>
+                <Text style={styles.chartMeta}>↑ {Math.max(...weightHistory).toFixed(1)}</Text>
               </View>
             </View>
           )}
 
-          {/* Macros */}
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>Today's Macros</Text>
-              <Text style={[styles.cardBadge, { color: C.green, backgroundColor: C.greenDim, borderColor: C.greenBorder }]}>
-                {Math.round(todayMacros.calories)} kcal
-              </Text>
+              <View style={[styles.badge, { borderColor: C.greenBorder, backgroundColor: C.greenDim }]}><Text style={[styles.badgeText, { color: C.green }]}>{Math.round(todayMacros.calories)} kcal</Text></View>
             </View>
             {[
               { label: 'Protein', value: todayMacros.protein, goal: 150, color: C.blue },
@@ -193,13 +151,10 @@ export default function DashboardScreen() {
             ))}
           </View>
 
-          {/* Recent Workouts */}
           <View style={styles.card}>
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>Recent Workouts</Text>
-              <Text style={[styles.cardBadge, { color: C.textSub, backgroundColor: C.cardAlt, borderColor: C.cardBorder }]}>
-                {workouts.length} total
-              </Text>
+              <View style={[styles.badge, { borderColor: C.cardBorder, backgroundColor: C.cardAlt }]}><Text style={[styles.badgeText, { color: C.textSub }]}>{workouts.length} total</Text></View>
             </View>
             {recentWorkouts.length === 0 ? (
               <Text style={styles.empty}>No workouts yet — start logging!</Text>
@@ -219,11 +174,9 @@ export default function DashboardScreen() {
         </ScrollView>
       </SafeAreaView>
 
-      {/* Log Weight Modal */}
       <Modal visible={logModal} transparent animationType="slide">
         <View style={styles.overlay}>
           <View style={styles.modalBox}>
-            <LinearGradient colors={[C.orangeDim, 'transparent']} style={StyleSheet.absoluteFill} />
             <Text style={styles.modalTitle}>Log Body Metrics</Text>
             <TextInput style={styles.input} placeholder="Weight (kg)" placeholderTextColor={C.textMuted} keyboardType="decimal-pad" value={weightInput} onChangeText={setWeightInput} />
             <TextInput style={styles.input} placeholder="Body Fat % (optional)" placeholderTextColor={C.textMuted} keyboardType="decimal-pad" value={bodyFatInput} onChangeText={setBodyFatInput} />
@@ -231,10 +184,8 @@ export default function DashboardScreen() {
               <TouchableOpacity style={styles.cancelBtn} onPress={() => setLogModal(false)}>
                 <Text style={styles.cancelBtnText}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleLogWeight} style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }}>
-                <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.saveBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
-                  <Text style={styles.saveBtnText}>Save</Text>
-                </LinearGradient>
+              <TouchableOpacity style={[styles.saveBtn, { backgroundColor: C.orange }]} onPress={handleLogWeight}>
+                <Text style={styles.saveBtnText}>Save</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -251,29 +202,18 @@ const styles = StyleSheet.create({
   greeting: { fontSize: 14, color: C.textSub, marginTop: 2 },
   date: { fontSize: 12, color: C.textMuted, marginTop: 1 },
   logBtn: { borderRadius: 14, overflow: 'hidden' },
-  logBtnGrad: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
+  logBtnGrad: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 14 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
-  statCard: {
-    flex: 1, minWidth: '46%',
-    backgroundColor: C.card,
-    borderRadius: 16, borderWidth: 1,
-    padding: 14, overflow: 'hidden',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4, shadowRadius: 12,
-    elevation: 8,
-  },
+  statCard: { flex: 1, minWidth: '46%', backgroundColor: C.card, borderRadius: 16, borderWidth: 1, padding: 14, overflow: 'hidden', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
   statIconWrap: { width: 32, height: 32, borderRadius: 9, borderWidth: 1, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
-  statValue: { fontSize: 24, fontWeight: '800', color: C.text },
+  statValue: { fontSize: 24, fontWeight: '800' },
   statUnit: { fontSize: 13, fontWeight: '500' },
   statLabel: { fontSize: 11, color: C.textSub, marginTop: 2, fontWeight: '500' },
-  statSub: { fontSize: 10, marginTop: 1 },
-  card: {
-    backgroundColor: C.card, borderRadius: 18, padding: 16,
-    marginBottom: 14, borderWidth: 1, borderColor: C.cardBorder,
-  },
+  card: { backgroundColor: C.card, borderRadius: 18, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: C.cardBorder },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   cardTitle: { fontSize: 15, fontWeight: '700', color: C.text },
-  cardBadge: { fontSize: 11, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 20, borderWidth: 1 },
+  badge: { borderRadius: 20, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 3 },
+  badgeText: { fontSize: 11, fontWeight: '700' },
   chartFooter: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   chartMeta: { fontSize: 11, color: C.textMuted },
   macroRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 10 },
@@ -288,12 +228,12 @@ const styles = StyleSheet.create({
   workoutDur: { fontSize: 13, fontWeight: '700' },
   empty: { color: C.textMuted, textAlign: 'center', paddingVertical: 16, fontSize: 13 },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  modalBox: { backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 44, overflow: 'hidden', borderWidth: 1, borderColor: C.orangeBorder },
+  modalBox: { backgroundColor: C.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 44, borderWidth: 1, borderColor: C.orangeBorder },
   modalTitle: { fontSize: 19, fontWeight: '800', color: C.text, marginBottom: 18 },
   input: { backgroundColor: C.cardAlt, borderRadius: 12, padding: 14, color: C.text, fontSize: 15, marginBottom: 12, borderWidth: 1, borderColor: C.cardBorderLight },
   modalBtns: { flexDirection: 'row', gap: 10, marginTop: 6 },
   cancelBtn: { flex: 1, padding: 15, borderRadius: 12, borderWidth: 1, borderColor: C.cardBorderLight, alignItems: 'center' },
   cancelBtnText: { color: C.textSub, fontWeight: '600' },
-  saveBtn: { padding: 15, alignItems: 'center', justifyContent: 'center' },
+  saveBtn: { flex: 1, padding: 15, borderRadius: 12, alignItems: 'center' },
   saveBtnText: { color: C.white, fontWeight: '800', fontSize: 15 },
 })

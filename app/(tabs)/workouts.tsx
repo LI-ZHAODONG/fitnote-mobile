@@ -3,7 +3,6 @@ import {
   View, Text, FlatList, StyleSheet, TouchableOpacity,
   Modal, TextInput, ScrollView, Alert,
 } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useData } from '@/lib/context'
 import { C } from '@/lib/colors'
@@ -24,7 +23,7 @@ function WorkoutCard({ workout, onDelete }: { workout: any; onDelete: () => void
     <View style={styles.card}>
       <TouchableOpacity onPress={() => setExpanded(x => !x)} activeOpacity={0.8}>
         <View style={styles.cardHeader}>
-          <LinearGradient colors={[C.orangeDim, 'transparent']} style={styles.cardAccentBar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} />
+          <View style={[styles.cardAccentBar, { backgroundColor: C.orangeDim }]} />
           <View style={{ flex: 1, paddingLeft: 12 }}>
             <Text style={styles.workoutName}>{workout.name}</Text>
             <Text style={styles.workoutMeta}>{workout.date} · {workout.duration} min</Text>
@@ -136,14 +135,14 @@ export default function WorkoutsScreen() {
       />
 
       <TouchableOpacity style={styles.fab} onPress={() => setModal(true)}>
-        <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.fabGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+        <View style={[styles.fabGrad, { backgroundColor: C.orange }]}>
           <Ionicons name="add" size={28} color={C.white} />
-        </LinearGradient>
+        </View>
       </TouchableOpacity>
 
       <Modal visible={modal} animationType="slide">
         <View style={styles.modalContainer}>
-          <LinearGradient colors={[C.orangeDim, 'transparent']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200 }} />
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200, backgroundColor: C.orangeDim }} />
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>New Workout</Text>
             <TouchableOpacity onPress={() => { setModal(false); resetModal() }} style={styles.closeBtn}>
@@ -209,9 +208,9 @@ export default function WorkoutsScreen() {
                     <Text style={styles.cancelText}>Cancel</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={{ flex: 1, borderRadius: 12, overflow: 'hidden' }} onPress={saveExercise}>
-                    <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.accentBtn}>
+                    <View style={[styles.accentBtn, { backgroundColor: C.orange }]}>
                       <Text style={styles.accentText}>Add Exercise</Text>
-                    </LinearGradient>
+                    </View>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -223,9 +222,9 @@ export default function WorkoutsScreen() {
             )}
 
             <TouchableOpacity style={{ borderRadius: 14, overflow: 'hidden', marginTop: 16, marginBottom: 60 }} onPress={saveWorkout}>
-              <LinearGradient colors={[C.orange, C.orangeLight]} style={[styles.accentBtn, { padding: 16 }]}>
+              <View style={[styles.accentBtn, { padding: 16, backgroundColor: C.orange }]}>
                 <Text style={[styles.accentText, { fontSize: 16 }]}>Save Workout</Text>
-              </LinearGradient>
+              </View>
             </TouchableOpacity>
           </ScrollView>
         </View>

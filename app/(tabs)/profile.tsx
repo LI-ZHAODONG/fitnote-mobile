@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 import { useData } from '@/lib/context'
 import { C } from '@/lib/colors'
@@ -76,7 +75,7 @@ export default function ProfileScreen() {
 
       {/* Stats Banner */}
       <View style={styles.statsBanner}>
-        <LinearGradient colors={[C.orangeDim, C.purpleDim, C.blueDim]} style={StyleSheet.absoluteFill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: C.orangeDim }]} />
         {[
           { label: 'Weight', value: latestMetric ? `${latestMetric.weight.toFixed(1)}` : '--', unit: 'kg', color: C.orange },
           { label: 'BMI', value: bmi ? `${bmi}` : '--', unit: bmiInfo?.label, color: bmiInfo?.color ?? C.textSub },
@@ -114,7 +113,7 @@ export default function ProfileScreen() {
         <View style={styles.chipRow}>
           {(['male', 'female', 'other'] as Gender[]).map(g => (
             <TouchableOpacity key={g} style={[styles.chip, gender === g && styles.chipActive]} onPress={() => { setGender(g); mark() }}>
-              {gender === g && <LinearGradient colors={[C.orange, C.orangeLight]} style={StyleSheet.absoluteFill} />}
+              {gender === g && <View style={[StyleSheet.absoluteFill, { backgroundColor: C.orange }]} />}
               <Text style={[styles.chipText, gender === g && styles.chipTextActive]}>{g}</Text>
             </TouchableOpacity>
           ))}
@@ -141,7 +140,7 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Activity Level</Text>
         {ACTIVITIES.map(a => (
           <TouchableOpacity key={a.value} style={[styles.activityRow, activity === a.value && styles.activityRowActive]} onPress={() => { setActivity(a.value); mark() }}>
-            {activity === a.value && <LinearGradient colors={[C.orangeDim, 'transparent']} style={StyleSheet.absoluteFill} />}
+            {activity === a.value && <View style={[StyleSheet.absoluteFill, { backgroundColor: C.orangeDim }]} />}
             <View style={[styles.activityRadio, activity === a.value && { backgroundColor: C.orange, borderColor: C.orange }]}>
               {activity === a.value && <Ionicons name="checkmark" size={12} color={C.white} />}
             </View>
@@ -155,10 +154,10 @@ export default function ProfileScreen() {
 
       {/* Save */}
       <TouchableOpacity disabled={!dirty} onPress={handleSave} style={{ borderRadius: 14, overflow: 'hidden', opacity: dirty ? 1 : 0.45, marginBottom: 40 }}>
-        <LinearGradient colors={[C.orange, C.orangeLight]} style={styles.saveBtn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+        <View style={[styles.saveBtn, { backgroundColor: C.orange }]}>
           <Ionicons name="checkmark" size={20} color={C.white} />
           <Text style={styles.saveBtnText}>Save Profile</Text>
-        </LinearGradient>
+        </View>
       </TouchableOpacity>
     </ScrollView>
   )
